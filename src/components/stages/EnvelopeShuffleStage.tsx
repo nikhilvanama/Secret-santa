@@ -126,7 +126,7 @@ export function EnvelopeShuffleStage({
     }, 2400);
   };
 
-  const spreadX = isMobile ? 112 : 275;
+  const spreadX = isMobile ? 116 : 310;
   const slotX = [-spreadX, 0, spreadX];
 
   let heading = 'Shuffling Mystery Envelopes';
@@ -342,8 +342,8 @@ export function EnvelopeShuffleStage({
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: '840px',
-          height: isMobile ? '200px' : '250px',
+          maxWidth: '960px',
+          height: isMobile ? '220px' : '280px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -357,11 +357,11 @@ export function EnvelopeShuffleStage({
           const isOtherSelected = selectedId !== null && !isSelected;
 
           const targetX = isSelected ? 0 : slotX[slotIdx];
-          const targetY = isSelected ? 26 : 0;
-          const targetScale = isSelected ? (isMobile ? 1.15 : 1.24) : isOtherSelected ? 0.85 : 1;
+          const targetY = isSelected ? 28 : 0;
+          const targetScale = isSelected ? (isMobile ? 1.15 : 1.2) : isOtherSelected ? 0.85 : 1;
 
-          const envWidth = isMobile ? 106 : 216;
-          const envHeight = isMobile ? 76 : 148;
+          const envWidth = isMobile ? 112 : 268;
+          const envHeight = isMobile ? 80 : 184;
 
           return (
             <motion.div
@@ -440,46 +440,69 @@ export function EnvelopeShuffleStage({
                 </motion.div>
               )}
 
-              {/* Envelope Front Pocket (Crimson Velvet + Gold Foil Trim) */}
+              {/* Envelope Front Pocket (Crimson Velvet + Ornate Gold Foil Trim) */}
               <svg
-                viewBox="0 0 216 148"
+                viewBox="0 0 268 184"
                 preserveAspectRatio="none"
                 style={{
                   position: 'absolute',
                   inset: 0,
                   width: '100%',
                   height: '100%',
-                  borderRadius: '10px',
+                  borderRadius: '12px',
                   zIndex: 3,
                   pointerEvents: 'none',
                 }}
               >
                 <defs>
                   <linearGradient id="crimsonPocket" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#ae143e" />
-                    <stop offset="100%" stopColor="#7f0d2b" />
+                    <stop offset="0%" stopColor="#b51640" />
+                    <stop offset="50%" stopColor="#931033" />
+                    <stop offset="100%" stopColor="#720a26" />
+                  </linearGradient>
+                  <linearGradient id="crimsonBottom" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#9f1239" />
+                    <stop offset="100%" stopColor="#6b0823" />
                   </linearGradient>
                 </defs>
                 {/* Left & Right Side Flaps */}
-                <polygon points="0,0 108,78 0,148" fill="url(#crimsonPocket)" stroke="#e5c158" strokeWidth="1.2" />
-                <polygon points="216,0 108,78 216,148" fill="url(#crimsonPocket)" stroke="#e5c158" strokeWidth="1.2" />
+                <polygon points="0,0 134,96 0,184" fill="url(#crimsonPocket)" stroke="#e5c158" strokeWidth="1.4" />
+                <polygon points="268,0 134,96 268,184" fill="url(#crimsonPocket)" stroke="#e5c158" strokeWidth="1.4" />
                 {/* Bottom Fold */}
-                <polygon points="0,148 108,70 216,148" fill="#881337" stroke="#e5c158" strokeWidth="1.4" />
-                {/* Delicate Gold Foil Border Frame */}
+                <polygon points="0,184 134,86 268,184" fill="url(#crimsonBottom)" stroke="#f3cf72" strokeWidth="1.6" />
+                {/* Delicate Gold Foil Double Border Frame */}
                 <rect
-                  x="6"
-                  y="6"
-                  width="204"
-                  height="136"
-                  rx="6"
+                  x="7"
+                  y="7"
+                  width="254"
+                  height="170"
+                  rx="8"
                   fill="none"
-                  stroke="rgba(243, 207, 114, 0.38)"
-                  strokeWidth="1"
-                  strokeDasharray="4 3"
+                  stroke="rgba(243, 207, 114, 0.48)"
+                  strokeWidth="1.1"
+                  strokeDasharray="5 3"
                 />
+                {/* Ornate Gold Corner Flourishes */}
+                <path d="M 14 26 L 14 14 L 26 14" fill="none" stroke="#f3cf72" strokeWidth="1.6" opacity="0.8" />
+                <path d="M 242 14 L 254 14 L 254 26" fill="none" stroke="#f3cf72" strokeWidth="1.6" opacity="0.8" />
+                <path d="M 14 158 L 14 170 L 26 170" fill="none" stroke="#f3cf72" strokeWidth="1.6" opacity="0.8" />
+                <path d="M 242 170 L 254 170 L 254 158" fill="none" stroke="#f3cf72" strokeWidth="1.6" opacity="0.8" />
+                {/* Embossed Gold Foil Label */}
+                <text
+                  x="134"
+                  y="156"
+                  textAnchor="middle"
+                  fill="rgba(253, 230, 138, 0.78)"
+                  fontSize="11"
+                  fontStyle="italic"
+                  fontFamily="Georgia, serif"
+                  letterSpacing="1.8"
+                >
+                  Secret Santa
+                </text>
               </svg>
 
-              {/* Top Animated Flap + Embossed Gold Wax Seal */}
+              {/* Top Animated Flap + 3D Layered Gold Wax Seal */}
               <motion.div
                 initial={false}
                 animate={{
@@ -499,15 +522,22 @@ export function EnvelopeShuffleStage({
                 }}
               >
                 <svg
-                  viewBox="0 0 216 86"
+                  viewBox="0 0 268 106"
                   preserveAspectRatio="none"
                   style={{ width: '100%', height: '100%', overflow: 'visible' }}
                 >
                   <polygon
-                    points="0,0 216,0 108,84"
+                    points="0,0 268,0 134,104"
                     fill="#9f1239"
-                    stroke="#e5c158"
-                    strokeWidth="1.4"
+                    stroke="#f3cf72"
+                    strokeWidth="1.6"
+                  />
+                  <polygon
+                    points="12,5 256,5 134,96"
+                    fill="none"
+                    stroke="rgba(243, 207, 114, 0.35)"
+                    strokeWidth="1"
+                    strokeDasharray="4 3"
                   />
                 </svg>
 
@@ -515,20 +545,21 @@ export function EnvelopeShuffleStage({
                 <div
                   style={{
                     position: 'absolute',
-                    bottom: '-15px',
+                    bottom: isMobile ? '-14px' : '-20px',
                     left: '50%',
                     transform: 'translateX(-50%)',
-                    width: isMobile ? '24px' : '36px',
-                    height: isMobile ? '24px' : '36px',
+                    width: isMobile ? '28px' : '44px',
+                    height: isMobile ? '28px' : '44px',
                     borderRadius: '50%',
-                    background: 'radial-gradient(circle at 35% 35%, #fef08a, #d4af37 65%, #92400e 100%)',
+                    background: 'radial-gradient(circle at 32% 32%, #fef9c3, #e5c158 52%, #a16207 100%)',
                     border: '2px solid #fffbeb',
-                    boxShadow: '0 6px 14px rgba(0, 0, 0, 0.28)',
+                    outline: '2px solid rgba(212, 175, 55, 0.45)',
+                    boxShadow: '0 8px 18px rgba(0, 0, 0, 0.32)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     color: '#7f1d1d',
-                    fontSize: isMobile ? '10px' : '15px',
+                    fontSize: isMobile ? '12px' : '18px',
                     fontWeight: 700,
                     opacity: isSelected && flapOpen ? 0 : 1,
                     transition: 'opacity 0.25s ease',
