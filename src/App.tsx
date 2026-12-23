@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
 import { Volume2, VolumeX } from 'lucide-react';
 import { SceneCanvas } from './components/three/SceneCanvas';
 import { VillageBackdrop } from './components/stages/VillageBackdrop';
@@ -109,11 +108,11 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Storybook Background Images (hidden during full-white shuffle stage) */}
-      {(isResetRoute || stage !== 'shuffle') && <VillageBackdrop stage={isResetRoute ? 'greeting' : stage} />}
-
-      {/* Snowfall Overlay (hidden during clean minimalist white shuffle stage) */}
-      {(isResetRoute || stage !== 'shuffle') && <SceneCanvas />}
+      {/* Keep Backdrop & Snowfall Mounted Always (just hidden during full-white shuffle stage) */}
+      <div style={{ display: !isResetRoute && stage === 'shuffle' ? 'none' : 'block' }}>
+        <VillageBackdrop stage={isResetRoute ? 'greeting' : stage} />
+        <SceneCanvas />
+      </div>
 
       {/* Top Subtle Sound Toggle */}
       <button
@@ -148,7 +147,7 @@ export function App() {
         {isResetRoute ? (
           <ResetStage onResetSuccess={handleResetSuccess} onCancel={handleResetCancel} />
         ) : (
-          <AnimatePresence mode="wait">
+          <>
             {stage === 'greeting' && <GreetingStage key="greeting" onContinue={handleBegin} />}
             {stage === 'question' && <QuestionStage key="question" onAccept={handleAcceptGift} />}
             {stage === 'shuffle' && (
@@ -176,7 +175,7 @@ export function App() {
             {stage === 'complete' && selectedVoucher && claimData && (
               <CompleteStage key="complete" voucher={selectedVoucher} claimData={claimData} />
             )}
-          </AnimatePresence>
+          </>
         )}
       </main>
     </div>
