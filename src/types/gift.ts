@@ -43,4 +43,5 @@ export interface ClaimFormData {
   name: string;
   email: string;
   phone: string;
+  submittedAt?: string;
 }

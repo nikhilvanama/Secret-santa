@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Send, CheckCircle2 } from 'lucide-react';
+import { Send, CheckCircle2, Sparkles, Gift } from 'lucide-react';
 import { MyntraChristmasCard } from '../common/MyntraChristmasCard';
 import type { ClaimFormData, GiftVoucher } from '../../types/gift';
 
@@ -20,30 +20,37 @@ export function RevealAndClaimStage({ voucher, onSuccess }: RevealAndClaimStageP
     e.preventDefault();
     setError(null);
 
-    if (!name.trim() || !email.trim()) {
-      setError('Please enter your name and email address.');
+    if (!name.trim() || !email.trim() || !phone.trim()) {
+      setError('Please enter your name, email address, and phone number.');
       return;
     }
 
     setSubmitting(true);
+
+    const submittedAt = new Date().toISOString();
+    const savedRecord: ClaimFormData = {
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      submittedAt,
+    };
 
     const accessKey = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
     const payload = {
       access_key: accessKey || '',
       subject: `Secret Santa Gift Claimed: ${voucher.brand} (${voucher.amount})`,
       from_name: 'Secret Santa Experience',
-      recipient_name: name.trim(),
-      recipient_email: email.trim(),
-      recipient_phone: phone.trim() || 'Not provided',
+      recipient_name: savedRecord.name,
+      recipient_email: savedRecord.email,
+      recipient_phone: savedRecord.phone,
       chosen_voucher: `${voucher.brand} - ${voucher.amount}`,
     };
 
     try {
-      // If no Web3Forms key is configured yet, allow graceful local demo preview
+      // Save locally so /form always shows the submission even without email setup
       if (!accessKey || accessKey === 'YOUR_WEB3FORMS_ACCESS_KEY') {
-        console.info('[Secret Santa Demo Mode] Form payload:', payload);
-        await new Promise((r) => setTimeout(r, 700));
-        onSuccess({ name: name.trim(), email: email.trim(), phone: phone.trim() });
+        await new Promise((r) => setTimeout(r, 500));
+        onSuccess(savedRecord);
         return;
       }
 
@@ -61,7 +68,7 @@ export function RevealAndClaimStage({ voucher, onSuccess }: RevealAndClaimStageP
         throw new Error(data.message || 'Unable to send your details right now.');
       }
 
-      onSuccess({ name: name.trim(), email: email.trim(), phone: phone.trim() });
+      onSuccess(savedRecord);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
@@ -81,6 +88,8 @@ export function RevealAndClaimStage({ voucher, onSuccess }: RevealAndClaimStageP
         width: '100%',
         padding: '2rem 1.75rem',
         textAlign: 'center',
+        position: 'relative',
+        zIndex: 25,
       }}
     >
       {/* Myntra Christmas Gift Card */}
@@ -127,7 +136,8 @@ export function RevealAndClaimStage({ voucher, onSuccess }: RevealAndClaimStageP
         <div>
           <input
             type="tel"
-            placeholder="Phone / WhatsApp Number (optional)"
+            required
+            placeholder="Phone / WhatsApp Number (for Myntra voucher) *"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             className="input-luxury"
@@ -135,7 +145,7 @@ export function RevealAndClaimStage({ voucher, onSuccess }: RevealAndClaimStageP
         </div>
 
         {error && (
-          <div style={{ fontSize: '0.84rem', color: '#fda4af', textAlign: 'center' }}>
+          <div style={{ fontSize: '0.84rem', color: '#be123c', fontWeight: 500, textAlign: 'center' }}>
             {error}
           </div>
         )}
@@ -176,64 +186,110 @@ interface CompleteStageProps {
 export function CompleteStage({ voucher, claimData }: CompleteStageProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.94 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 18, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
       className="glass-panel ui-interactive"
       style={{
-        maxWidth: '470px',
+        maxWidth: '500px',
         width: '100%',
-        padding: '2.5rem 2rem',
+        padding: '2.5rem 2.1rem',
         textAlign: 'center',
+        position: 'relative',
+        zIndex: 25,
+        background: 'rgba(255, 255, 255, 0.88)',
+        boxShadow: '0 26px 65px rgba(136, 19, 55, 0.22), 0 0 36px rgba(243, 207, 114, 0.3)',
       }}
     >
       <div
         style={{
-          width: '58px',
-          height: '58px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '0.4rem',
+          padding: '0.32rem 0.95rem',
+          borderRadius: '999px',
+          background: 'rgba(159, 18, 57, 0.08)',
+          border: '1px solid rgba(159, 18, 57, 0.22)',
+          color: '#9f1239',
+          fontSize: '0.72rem',
+          fontWeight: 700,
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          marginBottom: '1.1rem',
+        }}
+      >
+        <Sparkles size={13} />
+        <span>Gift Claimed</span>
+      </div>
+
+      <div
+        style={{
+          width: '68px',
+          height: '68px',
           borderRadius: '50%',
-          margin: '0 auto 1.25rem',
+          margin: '0 auto 1.15rem',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'rgba(16, 185, 129, 0.14)',
-          border: '1px solid rgba(5, 150, 105, 0.35)',
-          color: '#059669',
+          background: 'linear-gradient(135deg, #9f1239 0%, #be123c 100%)',
+          border: '2.5px solid #f3cf72',
+          color: '#fffbeb',
+          boxShadow: '0 10px 26px rgba(159, 18, 57, 0.3)',
         }}
       >
-        <CheckCircle2 size={28} />
+        <CheckCircle2 size={32} />
       </div>
 
       <h2
         className="font-display"
         style={{
-          fontSize: 'clamp(1.9rem, 4.5vw, 2.4rem)',
-          fontWeight: 600,
-          color: '#0f172a',
-          marginBottom: '0.75rem',
+          fontSize: 'clamp(1.85rem, 4.2vw, 2.35rem)',
+          fontWeight: 700,
+          color: '#881337',
+          marginBottom: '0.65rem',
         }}
       >
         Thank You, {claimData.name}!
       </h2>
 
-      <p style={{ fontSize: '0.96rem', lineHeight: 1.65, color: '#334155', marginBottom: '1.5rem' }}>
-        Your Secret Santa has received your selection for the{' '}
+      <p style={{ fontSize: '0.98rem', lineHeight: 1.65, color: '#334155', marginBottom: '1.35rem' }}>
+        Your{' '}
         <strong style={{ color: '#9f1239' }}>
-          {voucher.brand} ({voucher.amount})
+          {voucher.brand} {voucher.amount} Gift Card
         </strong>{' '}
-        gift card and will send it to{' '}
-        <strong style={{ color: '#0f172a' }}>{claimData.email}</strong> shortly.
+        will be sent shortly to{' '}
+        <strong style={{ color: '#0f172a' }}>{claimData.email}</strong> &amp;{' '}
+        <strong style={{ color: '#0f172a' }}>{claimData.phone}</strong>.
       </p>
 
       <div
         style={{
-          fontSize: '0.82rem',
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '0.5rem',
+          padding: '0.6rem 1.1rem',
+          borderRadius: '12px',
+          background: 'rgba(243, 207, 114, 0.16)',
+          border: '1px solid rgba(212, 175, 55, 0.38)',
+          color: '#7f1d1d',
+          fontSize: '0.84rem',
+          fontWeight: 600,
+          marginBottom: '1.35rem',
+        }}
+      >
+        <Gift size={16} />
+        <span>Santa&apos;s sleigh is on the way!</span>
+      </div>
+
+      <div
+        style={{
+          fontSize: '0.84rem',
           color: '#64748b',
           paddingTop: '1rem',
           borderTop: '1px solid rgba(15, 23, 42, 0.1)',
         }}
       >
-        Wishing you a joyful holiday season &amp; a wonderful New Year!
+        Wishing you a joyful Merry Christmas &amp; a wonderful New Year!
       </div>
     </motion.div>
   );

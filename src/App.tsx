@@ -7,6 +7,7 @@ import { QuestionStage } from './components/stages/QuestionStage';
 import { EnvelopeShuffleStage } from './components/stages/EnvelopeShuffleStage';
 import { RevealAndClaimStage, CompleteStage } from './components/stages/RevealAndClaimStage';
 import { ResetStage } from './components/stages/ResetStage';
+import { FormStatusStage } from './components/stages/FormStatusStage';
 import { festiveAudio } from './utils/sound';
 import { MYNTRA_VOUCHER, type AppStage, type GiftVoucher, type ClaimFormData } from './types/gift';
 
@@ -15,12 +16,14 @@ const STORAGE_CLAIMED_KEY = 'secret_santa_claimed';
 
 function getInitialRouteAndState(): {
   isResetRoute: boolean;
+  isFormRoute: boolean;
   initialStage: AppStage;
   initialUnlocked: boolean;
   initialClaim: ClaimFormData | null;
 } {
   const path = window.location.pathname.replace(/\/+$/, '');
   const isResetRoute = path === '/reset';
+  const isFormRoute = path === '/form';
 
   const unlocked = localStorage.getItem(STORAGE_UNLOCKED_KEY) === 'true';
   let claimedData: ClaimFormData | null = null;
@@ -34,6 +37,7 @@ function getInitialRouteAndState(): {
   if (claimedData) {
     return {
       isResetRoute,
+      isFormRoute,
       initialStage: 'complete',
       initialUnlocked: true,
       initialClaim: claimedData,
@@ -43,6 +47,7 @@ function getInitialRouteAndState(): {
   if (unlocked) {
     return {
       isResetRoute,
+      isFormRoute,
       initialStage: 'shuffle',
       initialUnlocked: true,
       initialClaim: null,
@@ -51,6 +56,7 @@ function getInitialRouteAndState(): {
 
   return {
     isResetRoute,
+    isFormRoute,
     initialStage: 'greeting',
     initialUnlocked: false,
     initialClaim: null,
@@ -61,6 +67,7 @@ export function App() {
   const init = getInitialRouteAndState();
 
   const [isResetRoute, setIsResetRoute] = useState(init.isResetRoute);
+  const [isFormRoute, setIsFormRoute] = useState(init.isFormRoute);
   const [stage, setStage] = useState<AppStage>(init.initialStage);
   const [restoredCongrats, setRestoredCongrats] = useState(init.initialUnlocked);
   const [selectedVoucher, setSelectedVoucher] = useState<GiftVoucher | null>(
@@ -106,17 +113,24 @@ export function App() {
     setIsResetRoute(false);
   };
 
+  const handleFormBack = () => {
+    window.history.replaceState({}, '', '/');
+    setIsFormRoute(false);
+  };
+
+  const isSpecialRoute = isResetRoute || isFormRoute;
+
   return (
     <div className="app-shell">
       {/* Keep Backdrop & Snowfall Mounted Always with valid dimensions (hidden via opacity during shuffle) */}
       <div
         style={{
-          opacity: !isResetRoute && stage === 'shuffle' ? 0 : 1,
+          opacity: !isSpecialRoute && stage === 'shuffle' ? 0 : 1,
           pointerEvents: 'none',
           transition: 'opacity 0.4s ease',
         }}
       >
-        <VillageBackdrop stage={isResetRoute ? 'greeting' : stage} />
+        <VillageBackdrop stage={isSpecialRoute ? 'greeting' : stage} />
         <SceneCanvas />
       </div>
 
@@ -152,6 +166,8 @@ export function App() {
       <main className="ui-layer">
         {isResetRoute ? (
           <ResetStage onResetSuccess={handleResetSuccess} onCancel={handleResetCancel} />
+        ) : isFormRoute ? (
+          <FormStatusStage claimData={claimData} onBack={handleFormBack} />
         ) : (
           <>
             {stage === 'greeting' && <GreetingStage key="greeting" onContinue={handleBegin} />}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import winterVillageDay from '../../assets/winter-village-day.jpg';
 import cottageInterior from '../../assets/cottage-interior.jpg';
-import santaFinale from '../../assets/santa-finale.jpg';
+import thankyouBg from '../../assets/thankyou-bg.jpg';
 import type { AppStage } from '../../types/gift';
 
 interface VillageBackdropProps {
@@ -20,8 +20,8 @@ function getStageImage(stage: AppStage): { key: string; src: string; alt: string
   if (stage === 'complete') {
     return {
       key: 'finale',
-      src: santaFinale,
-      alt: 'Santa Claus beside his sleigh in the winter village',
+      src: thankyouBg,
+      alt: 'Santa Claus beside his sleigh in golden winter light',
     };
   }
   return {
