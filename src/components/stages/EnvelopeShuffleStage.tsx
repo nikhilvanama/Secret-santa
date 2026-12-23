@@ -126,7 +126,7 @@ export function EnvelopeShuffleStage({
     }, 2400);
   };
 
-  const spreadX = isMobile ? 116 : 310;
+  const spreadX = isMobile ? 124 : 345;
   const slotX = [-spreadX, 0, spreadX];
 
   let heading = 'Shuffling Mystery Envelopes';
@@ -201,7 +201,7 @@ export function EnvelopeShuffleStage({
 
       {/* Minimalist Top Header (shown during shuffle, pick, and unsealing) */}
       {!showBigCongrats && (
-        <div style={{ textAlign: 'center', marginBottom: isMobile ? '2.4rem' : '3.2rem', minHeight: '105px', zIndex: 2 }}>
+        <div style={{ textAlign: 'center', marginBottom: isMobile ? '1.1rem' : '1.35rem', minHeight: '82px', zIndex: 2 }}>
           <motion.h2
             key={heading}
             initial={{ opacity: 0, y: -8 }}
@@ -342,8 +342,8 @@ export function EnvelopeShuffleStage({
         style={{
           position: 'relative',
           width: '100%',
-          maxWidth: '960px',
-          height: isMobile ? '220px' : '280px',
+          maxWidth: '1060px',
+          height: isMobile ? '220px' : '260px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
