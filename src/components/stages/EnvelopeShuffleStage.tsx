@@ -37,6 +37,17 @@ const BG_FLAKES = [
   { x: '48%', y: '10%', size: 12, delay: 0.9 },
 ];
 
+const SELECTION_SNOW = Array.from({ length: 34 }, (_, i) => ({
+  id: i,
+  left: `${(i * 29 + 7) % 98}%`,
+  size: 10 + (i % 4) * 4,
+  duration: 5.5 + (i % 5) * 1.1,
+  delay: (i % 7) * 0.65,
+  drift: (i % 2 === 0 ? 1 : -1) * (18 + (i % 3) * 12),
+  color: i % 4 === 0 ? '#d4af37' : i % 3 === 0 ? '#f43f5e' : '#94a3b8',
+  char: i % 3 === 0 ? '❄' : '•',
+}));
+
 export function EnvelopeShuffleStage({
   initialCongrats = false,
   onEnvelopePicked,
@@ -198,6 +209,48 @@ export function EnvelopeShuffleStage({
           {i % 2 === 0 ? '❄' : '✦'}
         </motion.div>
       ))}
+
+      {/* Gentle Festive Snowfall After Envelope Selection */}
+      {selectedId !== null && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            pointerEvents: 'none',
+            overflow: 'hidden',
+            zIndex: 5,
+          }}
+        >
+          {SELECTION_SNOW.map((flake) => (
+            <motion.div
+              key={flake.id}
+              initial={{ y: '-8vh', x: 0, opacity: 0 }}
+              animate={{
+                y: '108vh',
+                x: [0, flake.drift, 0],
+                opacity: [0, 0.75, 0.75, 0],
+                rotate: flake.char === '❄' ? [0, 180, 360] : 0,
+              }}
+              transition={{
+                duration: flake.duration,
+                repeat: Infinity,
+                delay: flake.delay,
+                ease: 'linear',
+              }}
+              style={{
+                position: 'absolute',
+                left: flake.left,
+                top: 0,
+                fontSize: `${flake.size}px`,
+                color: flake.color,
+                userSelect: 'none',
+              }}
+            >
+              {flake.char}
+            </motion.div>
+          ))}
+        </div>
+      )}
 
       {/* Minimalist Top Header (shown during shuffle, pick, and unsealing) */}
       {!showBigCongrats && (
