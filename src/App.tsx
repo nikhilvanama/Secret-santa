@@ -108,8 +108,14 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Keep Backdrop & Snowfall Mounted Always (just hidden during full-white shuffle stage) */}
-      <div style={{ display: !isResetRoute && stage === 'shuffle' ? 'none' : 'block' }}>
+      {/* Keep Backdrop & Snowfall Mounted Always with valid dimensions (hidden via opacity during shuffle) */}
+      <div
+        style={{
+          opacity: !isResetRoute && stage === 'shuffle' ? 0 : 1,
+          pointerEvents: 'none',
+          transition: 'opacity 0.4s ease',
+        }}
+      >
         <VillageBackdrop stage={isResetRoute ? 'greeting' : stage} />
         <SceneCanvas />
       </div>
